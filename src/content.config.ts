@@ -114,6 +114,39 @@ const projects = defineCollection({
     }),
 })
 
+const advisories = defineCollection({
+  loader: glob({
+    pattern: '**/*.{md,mdx}',
+    base: './src/content/advisories',
+    // The default id generator slugifies each path segment and strips the
+    // dot out of multi-dot filenames, which silently collapses translation
+    // siblings like `<id>.en.md` into `<id>en`. Keep the dot so the id
+    // stays `<id>.en`, matching getAdvisoryTranslation()'s lookup.
+    generateId: ({ entry }) => entry.replace(/\.(md|mdx)$/, ''),
+  }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    product: z.string(),
+    // The CVE record URL is derived from this id, so it is not stored.
+    cve: z.string().optional(),
+    // Vendor advisory id and link (GHSA, vendor bulletin, and so on).
+    advisoryId: z.string().optional(),
+    advisoryUrl: z.string().url().optional(),
+    // The vector string carries its own specification version, and the
+    // qualitative severity rating is a function of score plus version, so
+    // neither is stored: see src/lib/cvss.ts.
+    cvss: z
+      .object({
+        vector: z.string(),
+        score: z.number().min(0).max(10),
+      })
+      .optional(),
+    published: z.coerce.date(),
+    draft: z.boolean().optional().default(false),
+  }),
+})
+
 const milestones = defineCollection({
   loader: glob({
     pattern: '**/*.{md,mdx}',
@@ -141,5 +174,6 @@ export const collections = {
   authors,
   friends,
   projects,
+  advisories,
   milestones,
 }

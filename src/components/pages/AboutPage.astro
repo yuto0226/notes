@@ -1,4 +1,5 @@
 ---
+import AdvisoryCard from '@/components/AdvisoryCard.astro'
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
 import FriendCard from '@/components/FriendCard.astro'
 import PageHead from '@/components/PageHead.astro'
@@ -7,9 +8,11 @@ import UntranslatedNotice from '@/components/UntranslatedNotice.astro'
 import { defaultLang, useTranslations } from '@/i18n/ui'
 import Layout from '@/layouts/Layout.astro'
 import {
+  getAllAdvisories,
   getAllFriends,
   getAllMilestones,
   getAllProjects,
+  getDisplayAdvisory,
   getDisplayMilestone,
   getDisplayProject,
 } from '@/lib/data-utils'
@@ -30,6 +33,7 @@ const bioParagraphs = (locale === 'en' ? bioEn : bioZhTW)
   .split(/\n\s*\n/)
 
 const projects = await getAllProjects()
+const advisories = await getAllAdvisories()
 const milestones = await getAllMilestones()
 const friends = await getAllFriends()
 const renderedProjects = await Promise.all(
@@ -40,6 +44,14 @@ const renderedProjects = await Promise.all(
 )
 const hasUntranslatedProject =
   locale !== defaultLang && renderedProjects.some((p) => !p.isTranslated)
+const renderedAdvisories = await Promise.all(
+  advisories.map(async (advisory) => {
+    const display = await getDisplayAdvisory(advisory, locale)
+    return { advisory: display.entry, isTranslated: display.isTranslated }
+  }),
+)
+const hasUntranslatedAdvisory =
+  locale !== defaultLang && renderedAdvisories.some((a) => !a.isTranslated)
 const renderedMilestones = await Promise.all(
   milestones.map(async (milestone) => {
     const display = await getDisplayMilestone(milestone, locale)
@@ -85,6 +97,25 @@ const hasUntranslatedMilestone =
           ))
         }
       </div>
+
+      {
+        renderedAdvisories.length > 0 && (
+          <section class="mb-8">
+            <h2 class="mb-4 text-2xl font-medium">{t('about.advisories')}</h2>
+            {hasUntranslatedAdvisory && (
+              <UntranslatedNotice
+                text={t('about.advisoriesUntranslated')}
+                class="mb-4"
+              />
+            )}
+            <div class="flex flex-col gap-4">
+              {renderedAdvisories.map(({ advisory }) => (
+                <AdvisoryCard advisory={advisory} />
+              ))}
+            </div>
+          </section>
+        )
+      }
 
       {
         renderedMilestones.length > 0 && (

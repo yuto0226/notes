@@ -39,6 +39,9 @@ export const ui = {
   'about.projects': 'Projects',
   'about.projectsUntranslated':
     "Some projects haven't been translated into English yet. Those are shown in the original.",
+  'about.advisories': 'Security Advisories',
+  'about.advisoriesUntranslated':
+    "Some advisories haven't been translated into English yet. Those are shown in the original.",
   'about.milestones': 'Milestones',
   'about.milestonesUntranslated':
     "Some milestones haven't been translated into English yet. Those are shown in the original.",

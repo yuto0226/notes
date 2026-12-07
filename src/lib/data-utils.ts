@@ -110,6 +110,46 @@ export async function getDisplayProject(
   }
 }
 
+export async function getAllAdvisories(): Promise<
+  CollectionEntry<'advisories'>[]
+> {
+  const advisories = await getCollection('advisories')
+  return advisories
+    .filter((advisory) => !advisory.data.draft && !isLocaleVariant(advisory.id))
+    .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf())
+}
+
+export async function getAdvisoryTranslation(
+  canonicalId: string,
+  targetLocale: string,
+): Promise<CollectionEntry<'advisories'> | null> {
+  const flatId = `${canonicalId}.${targetLocale}`
+  const advisories = await getCollection('advisories')
+  const translation = advisories.find(
+    (advisory) => advisory.id === flatId && !advisory.data.draft,
+  )
+  return translation ?? null
+}
+
+export type DisplayAdvisory = {
+  entry: CollectionEntry<'advisories'>
+  isTranslated: boolean
+  hasTranslation: boolean
+}
+
+export async function getDisplayAdvisory(
+  entry: CollectionEntry<'advisories'>,
+  locale: string,
+): Promise<DisplayAdvisory> {
+  const translation = await getAdvisoryTranslation(entry.id, 'en')
+  const isTranslated = locale === 'en' && translation !== null
+  return {
+    entry: isTranslated ? translation! : entry,
+    isTranslated,
+    hasTranslation: translation !== null,
+  }
+}
+
 export async function getAllMilestones(): Promise<
   CollectionEntry<'milestones'>[]
 > {

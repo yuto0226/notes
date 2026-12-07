@@ -38,6 +38,9 @@ export const ui = {
   'about.projects': '專案',
   'about.projectsUntranslated':
     '部分專案內容尚未提供英文翻譯，未翻譯的項目顯示原文。',
+  'about.advisories': '漏洞揭露',
+  'about.advisoriesUntranslated':
+    '部分漏洞揭露內容尚未提供英文翻譯，未翻譯的項目顯示原文。',
   'about.milestones': '經歷',
   'about.milestonesUntranslated':
     '部分經歷內容尚未提供英文翻譯，未翻譯的項目顯示原文。',

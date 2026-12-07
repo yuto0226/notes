@@ -1,0 +1,99 @@
+---
+import Link from '@/components/Link.astro'
+import { Badge } from '@/components/ui/badge'
+import { defaultLang } from '@/i18n/ui'
+import { formatCvss, getCvssSeverity, type CvssSeverity } from '@/lib/cvss'
+import { formatDate } from '@/lib/utils'
+import { Icon } from 'astro-icon/components'
+import type { CollectionEntry } from 'astro:content'
+
+interface Props {
+  advisory: CollectionEntry<'advisories'>
+}
+
+const { advisory } = Astro.props
+const locale = Astro.currentLocale ?? defaultLang
+const {
+  title,
+  description,
+  product,
+  cve,
+  advisoryId,
+  advisoryUrl,
+  cvss,
+  published,
+} = advisory.data
+
+// CVE record URLs are fully determined by the id, so they are derived here
+// instead of being repeated in every entry's frontmatter.
+const cveUrl = cve
+  ? `https://www.cve.org/CVERecord?id=${encodeURIComponent(cve)}`
+  : null
+
+const severity = cvss ? getCvssSeverity(cvss) : null
+
+const severityClass: Record<CvssSeverity, string> = {
+  critical:
+    'border-transparent bg-destructive text-white dark:bg-destructive/70',
+  high: 'border-destructive/50 text-destructive',
+  medium: 'border-foreground/25 text-muted-foreground',
+  low: 'border-foreground/25 text-muted-foreground',
+  none: 'border-foreground/25 text-muted-foreground',
+}
+---
+
+<div class="rounded-xl border p-4">
+  <div class="mb-1 flex flex-wrap items-center gap-2">
+    <Badge variant="muted">{product}</Badge>
+    {
+      cvss && severity && (
+        <Badge
+          variant="outline"
+          className={severityClass[severity]}
+          title={cvss.vector}
+        >
+          {severity.charAt(0).toUpperCase() + severity.slice(1)}
+          {` · ${formatCvss(cvss)}`}
+        </Badge>
+      )
+    }
+  </div>
+
+  <h3 class="mb-1 text-lg font-medium">{title}</h3>
+  <p class="text-muted-foreground mb-2 text-sm">{description}</p>
+
+  <div
+    class="text-muted-foreground/70 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs"
+  >
+    <span class="flex items-center gap-x-1.5">
+      <Icon name="lucide:calendar" class="size-3" />
+      <time datetime={published.toISOString()}>
+        {formatDate(published, locale)}
+      </time>
+    </span>
+    {
+      cve && cveUrl && (
+        <Link
+          href={cveUrl}
+          external
+          class="hover:text-foreground flex items-center gap-x-1.5 font-mono"
+        >
+          <Icon name="lucide:shield-alert" class="size-3" />
+          {cve}
+        </Link>
+      )
+    }
+    {
+      advisoryId && advisoryUrl && (
+        <Link
+          href={advisoryUrl}
+          external
+          class="hover:text-foreground flex items-center gap-x-1.5 font-mono"
+        >
+          <Icon name="lucide:file-text" class="size-3" />
+          {advisoryId}
+        </Link>
+      )
+    }
+  </div>
+</div>
